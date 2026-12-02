@@ -1,0 +1,4 @@
+# Hash the combinational logic and map it directly to the target gates.
+# Keep commands on separate lines: commas in +scripts become spaces, not separators.
+strash
+map

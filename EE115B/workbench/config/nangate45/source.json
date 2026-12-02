@@ -1,0 +1,11 @@
+{
+  "name": "Nangate Open Cell Library",
+  "file": "NangateOpenCellLibrary_typical.lib",
+  "corner": "typical",
+  "voltage_v": 1.1,
+  "temperature_c": 25,
+  "area_unit": "um^2",
+  "sha256": "8d540a4d4cf6d09d27c87ad067857a9c0c2eeb023ab7a56e058cd3113db4e9b1",
+  "source_url": "https://github.com/The-OpenROAD-Project/OpenROAD-flow-scripts/blob/master/flow/platforms/nangate45/lib/NangateOpenCellLibrary_typical.lib",
+  "license_url": "https://github.com/The-OpenROAD-Project/OpenROAD-flow-scripts/blob/master/flow/platforms/nangate45/LICENSE"
+}

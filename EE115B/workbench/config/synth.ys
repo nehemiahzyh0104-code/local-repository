@@ -1,0 +1,17 @@
+# Fixed lightweight Nangate45 synthesis; shared by area and timing.
+# evaluate.py reads the library and RTL, then substitutes the top module and paths.
+# Minimal front end with basic cleanup and explicit gate lowering.
+hierarchy -check -top @TOP@
+proc
+flatten
+opt -fast -nodffe -nosdff
+wreduce
+memory -nordff -nosat
+techmap
+dffunmap
+opt -fast -nodffe -nosdff
+# Map ordinary flip-flops and combinational logic to the supplied library.
+dfflibmap -liberty @LIBERTY@
+abc -liberty @LIBERTY@ -script @ABC_SCRIPT@
+clean
+check -assert
