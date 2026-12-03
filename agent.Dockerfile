@@ -57,6 +57,54 @@ RUN curl -fsSL https://antigravity.google/cli/install.sh | bash \
  && mv /root/.local/bin/agy /usr/local/bin/agy \
  && agy --version
 
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends \
+      wget zip file tree sqlite3 \
+      cmake ninja-build pkg-config gdb clang clang-format \
+      python3-pip python3-venv python3-dev \
+      pandoc poppler-utils qpdf ghostscript graphviz \
+      fontconfig fonts-noto-cjk fonts-liberation fonts-dejavu-core \
+      libpango-1.0-0 libpangoft2-1.0-0 libgdk-pixbuf-2.0-0 libcairo2 \
+      libffi-dev shared-mime-info \
+ && fc-cache -f \
+ && rm -rf /var/lib/apt/lists/*
+
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends \
+      texlive-latex-base texlive-latex-recommended texlive-latex-extra \
+      texlive-xetex texlive-luatex \
+      texlive-fonts-recommended texlive-fonts-extra lmodern cm-super \
+      texlive-science texlive-pictures \
+      texlive-plain-generic texlive-extra-utils \
+      texlive-bibtex-extra biber \
+      texlive-lang-chinese \
+      latexmk chktex dvipng \
+ && fc-cache -f \
+ && rm -rf /var/lib/apt/lists/*
+
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends \
+      libreoffice-writer-nogui \
+      libreoffice-calc-nogui \
+      libreoffice-impress-nogui \
+ && rm -rf /var/lib/apt/lists/*
+
+ENV VIRTUAL_ENV=/opt/venv
+ENV PATH="${VIRTUAL_ENV}/bin:${PATH}"
+
+RUN python3 -m venv "${VIRTUAL_ENV}" \
+ && pip install --no-cache-dir --upgrade pip \
+ && pip install --no-cache-dir \
+      uv ruff \
+      jupyterlab notebook ipykernel nbconvert nbformat ipython \
+      numpy scipy sympy pandas matplotlib seaborn \
+      python-docx openpyxl python-pptx xlsxwriter \
+      pymupdf pypdf pdfplumber reportlab pillow \
+      markdown markdown-it-py mdformat mdformat-gfm latex2mathml \
+      weasyprint beautifulsoup4 lxml Pygments \
+      "markitdown[pdf,docx,pptx,xlsx]" \
+ && python -m ipykernel install --sys-prefix
+
 ENV HOME=/state \
     DSH_HOME=/state \
     CODEX_HOME=/state/.codex \

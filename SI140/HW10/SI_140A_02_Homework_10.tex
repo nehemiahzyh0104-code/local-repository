@@ -29,7 +29,9 @@
 \allowdisplaybreaks[2]
 \pagestyle{fancy}
 \fancyhf{}
+\fancyhead[L]{Zhang Yiheng}
 \fancyhead[C]{Probability \& Statistics for EECS: Homework \#10}
+\fancyhead[R]{2025531068}
 \fancyfoot[C]{\thepage}
 \renewcommand{\headrulewidth}{0.4pt}
 \renewcommand{\footrulewidth}{0.4pt}
@@ -41,7 +43,7 @@
 \vspace{4pt}
 {\LARGE Homework 10\par}
 \vspace{14pt}
-{\large Name:\par Student ID:\par}
+{\large Name: Zhang Yiheng\par Student ID: 2025531068\par}
 \vspace{7pt}
 {\large Due on \duedate\par}
 \ifsolutions\vspace{8pt}{\large\bfseries Solution Version\par}\fi
@@ -69,6 +71,111 @@ For an event $A$ with $P(A)>0$, use the definition
 \Cov(X_1,X_2\mid A)=\E[X_1X_2\mid A]-\E[X_1\mid A]\E[X_2\mid A].
 \]
 \end{parts}
+
+\solhead
+\partsol{a}
+Given $N=n$ (where $n\in\{0,1,2,\dots\}$), each of the $n$ packets is independently assigned to category $1$, $2$, or $3$ with probabilities $p_1,p_2,p_3>0$ ($p_1+p_2+p_3=1$). Therefore,
+\[
+(X_1,X_2,X_3)\mid (N=n)\sim\Mult(n;p_1,p_2,p_3).
+\]
+Its conditional joint PMF is, for nonnegative integers $x_1,x_2,x_3\in\{0,1,2,\dots\}$,
+\[
+P(X_1=x_1,X_2=x_2,X_3=x_3\mid N=n)=
+\begin{cases}
+\dfrac{n!}{x_1!\,x_2!\,x_3!}\,p_1^{x_1}p_2^{x_2}p_3^{x_3}, & \text{if } x_1+x_2+x_3=n,\\[8pt]
+0, & \text{otherwise.}
+\end{cases}
+\]
+
+To find the unconditional joint PMF, observe that for any $x_1,x_2,x_3\in\{0,1,2,\dots\}$, the event $\{X_1=x_1,X_2=x_2,X_3=x_3\}$ requires $N=X_1+X_2+X_3=n$, where $n=x_1+x_2+x_3$. By the Law of Total Probability, only the term $m=n$ in the sum over $N=m$ is nonzero:
+\begin{align*}
+P(X_1=x_1,X_2=x_2,X_3=x_3)
+&=\sum_{m=0}^{\infty} P(X_1=x_1,X_2=x_2,X_3=x_3\mid N=m)\,P(N=m)\\
+&=P(X_1=x_1,X_2=x_2,X_3=x_3\mid N=n)\,P(N=n)\\
+&=\frac{n!}{x_1!\,x_2!\,x_3!}\,p_1^{x_1}p_2^{x_2}p_3^{x_3}\cdot e^{-\lambda}\frac{\lambda^n}{n!}\\
+&=e^{-\lambda(p_1+p_2+p_3)}\,\frac{(\lambda p_1)^{x_1}}{x_1!}\,\frac{(\lambda p_2)^{x_2}}{x_2!}\,\frac{(\lambda p_3)^{x_3}}{x_3!}\\
+&=\left(e^{-\lambda p_1}\frac{(\lambda p_1)^{x_1}}{x_1!}\right)
+  \left(e^{-\lambda p_2}\frac{(\lambda p_2)^{x_2}}{x_2!}\right)
+  \left(e^{-\lambda p_3}\frac{(\lambda p_3)^{x_3}}{x_3!}\right),
+\end{align*}
+for all $x_1,x_2,x_3\in\{0,1,2,\dots\}$, and $0$ otherwise. (Here we used $n=x_1+x_2+x_3$ and $p_1+p_2+p_3=1$.)
+
+\partsol{b}
+Summing the unconditional joint PMF over $x_2,x_3\in\{0,1,2,\dots\}$ yields the marginal PMF of $X_1$:
+\begin{align*}
+P(X_1=x_1)
+&=\sum_{x_2=0}^{\infty}\sum_{x_3=0}^{\infty}
+  \left(e^{-\lambda p_1}\frac{(\lambda p_1)^{x_1}}{x_1!}\right)
+  \left(e^{-\lambda p_2}\frac{(\lambda p_2)^{x_2}}{x_2!}\right)
+  \left(e^{-\lambda p_3}\frac{(\lambda p_3)^{x_3}}{x_3!}\right)\\
+&=e^{-\lambda p_1}\frac{(\lambda p_1)^{x_1}}{x_1!}
+  \left(e^{-\lambda p_2}\sum_{x_2=0}^{\infty}\frac{(\lambda p_2)^{x_2}}{x_2!}\right)
+  \left(e^{-\lambda p_3}\sum_{x_3=0}^{\infty}\frac{(\lambda p_3)^{x_3}}{x_3!}\right)\\
+&=e^{-\lambda p_1}\frac{(\lambda p_1)^{x_1}}{x_1!}\cdot (e^{-\lambda p_2}e^{\lambda p_2})\cdot (e^{-\lambda p_3}e^{\lambda p_3})\\
+&=e^{-\lambda p_1}\frac{(\lambda p_1)^{x_1}}{x_1!}, \qquad x_1\in\{0,1,2,\dots\}.
+\end{align*}
+By the same calculation (or symmetry), for each $i\in\{1,2,3\}$,
+\[
+X_i\sim\Pois(\lambda p_i).
+\]
+Furthermore, comparing the unconditional joint PMF from part (a) with the marginal PMFs gives
+\[
+P(X_1=x_1,X_2=x_2,X_3=x_3)=P(X_1=x_1)\,P(X_2=x_2)\,P(X_3=x_3)
+\]
+for all $x_1,x_2,x_3\in\mathbb{R}$ (both sides are $0$ unless $x_1,x_2,x_3\in\{0,1,2,\dots\}$). Hence $X_1,X_2,X_3$ are \textbf{mutually independent}.
+
+\partsol{c}
+Since $X_1\sim\Pois(\lambda p_1)$ and $X_2\sim\Pois(\lambda p_2)$ are independent by part (b), the complementary event $A^c=\{X_1+X_2=0\}=\{X_1=0,X_2=0\}$ has probability
+\[
+P(A^c)=P(X_1=0)P(X_2=0)=e^{-\lambda p_1}e^{-\lambda p_2}=e^{-\lambda(p_1+p_2)}.
+\]
+Thus
+\[
+P(A)=1-e^{-\lambda(p_1+p_2)}>0,
+\]
+since $\lambda>0$ and $p_1,p_2>0$.
+
+For any $x_1,x_2\in\{0,1,2,\dots\}$:
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+\item If $x_1+x_2\geq 1$, then $\{X_1=x_1,X_2=x_2\}\subseteq A$, so
+\[
+P(X_1=x_1,X_2=x_2\mid A)
+=\frac{P(X_1=x_1,X_2=x_2)}{P(A)}
+=\frac{e^{-\lambda(p_1+p_2)}}{1-e^{-\lambda(p_1+p_2)}}\,\frac{(\lambda p_1)^{x_1}(\lambda p_2)^{x_2}}{x_1!\,x_2!}.
+\]
+\item If $x_1=x_2=0$, then $\{X_1=0,X_2=0\}\cap A=\varnothing$, so $P(X_1=0,X_2=0\mid A)=0$.
+\end{itemize}
+Summarizing,
+\[
+P(X_1=x_1,X_2=x_2\mid A)=
+\begin{cases}
+\dfrac{e^{-\lambda(p_1+p_2)}}{1-e^{-\lambda(p_1+p_2)}}\,\dfrac{(\lambda p_1)^{x_1}(\lambda p_2)^{x_2}}{x_1!\,x_2!}, & x_1,x_2\in\{0,1,2,\dots\},\ x_1+x_2\geq 1,\\[10pt]
+0, & \text{otherwise.}
+\end{cases}
+\]
+
+Next, we compute $\Cov(X_1,X_2\mid A)$. On the event $A^c=\{X_1=0,X_2=0\}$, we have $X_1=0$, $X_2=0$, and $X_1X_2=0$, so $\E[X_1\mid A^c]=\E[X_2\mid A^c]=\E[X_1X_2\mid A^c]=0$. By the Law of Total Expectation,
+\begin{align*}
+\E[X_1]&=\E[X_1\mid A]P(A)+\E[X_1\mid A^c]P(A^c)=\E[X_1\mid A]P(A),\\
+\E[X_2]&=\E[X_2\mid A]P(A)+\E[X_2\mid A^c]P(A^c)=\E[X_2\mid A]P(A),\\
+\E[X_1X_2]&=\E[X_1X_2\mid A]P(A)+\E[X_1X_2\mid A^c]P(A^c)=\E[X_1X_2\mid A]P(A).
+\end{align*}
+Since unconditionally $X_1\sim\Pois(\lambda p_1)$ and $X_2\sim\Pois(\lambda p_2)$ are independent, $\E[X_1]=\lambda p_1$, $\E[X_2]=\lambda p_2$, and $\E[X_1X_2]=\E[X_1]\E[X_2]=\lambda^2 p_1p_2$. Therefore,
+\[
+\E[X_1\mid A]=\frac{\lambda p_1}{P(A)},\qquad
+\E[X_2\mid A]=\frac{\lambda p_2}{P(A)},\qquad
+\E[X_1X_2\mid A]=\frac{\lambda^2 p_1p_2}{P(A)}.
+\]
+Substituting these into the definition of conditional covariance yields
+\begin{align*}
+\Cov(X_1,X_2\mid A)
+&=\E[X_1X_2\mid A]-\E[X_1\mid A]\E[X_2\mid A]\\
+&=\frac{\lambda^2 p_1p_2}{P(A)}-\frac{\lambda^2 p_1p_2}{P(A)^2}\\
+&=\lambda^2 p_1p_2\,\frac{P(A)-1}{P(A)^2}\\
+&=-\frac{\lambda^2 p_1p_2\,e^{-\lambda(p_1+p_2)}}{\bigl(1-e^{-\lambda(p_1+p_2)}\bigr)^2}.
+\end{align*}
+
+\textbf{Independence:} $X_1$ and $X_2$ are \textbf{not independent} under the conditional distribution given $A$. Since $\lambda>0$ and $p_1,p_2>0$, we have $\Cov(X_1,X_2\mid A)<0$; in particular, $\Cov(X_1,X_2\mid A)\neq 0$, whereas independent random variables must have zero covariance. (Equivalently, $P(X_1=0\mid A)=\frac{e^{-\lambda p_1}(1-e^{-\lambda p_2})}{1-e^{-\lambda(p_1+p_2)}}>0$ and $P(X_2=0\mid A)=\frac{e^{-\lambda p_2}(1-e^{-\lambda p_1})}{1-e^{-\lambda(p_1+p_2)}}>0$, yet $P(X_1=0,X_2=0\mid A)=0\neq P(X_1=0\mid A)P(X_2=0\mid A)$.)
 \problem{2}{15}
 A random point $(X,Y,Z)$ is uniformly distributed over the tetrahedral region
 \[
@@ -79,6 +186,128 @@ D=\{(x,y,z)\in\mathbb R^3:x>0,\ y>0,\ z>0,\ x+y+z<1\}.
 \item Find the marginal PDF $f_X(x)$ and the conditional PDF $f_{Y\mid X}(y\mid x)$. Hence compute $P(Y>X\mid X=x)$ for $0<x<1$.
 \item Compute $\E[XY]$, $\Cov(X,Y)$, and $\Corr(X,Y)$. Are $X$ and $Y$ independent? Justify your answer.
 \end{parts}
+
+\solhead
+\partsol{a}
+Since $(X,Y,Z)$ is uniformly distributed over $D$, its joint PDF is constant on $D$ and equal to $1/\operatorname{Vol}(D)$. Computing the volume of $D$:
+\begin{align*}
+\operatorname{Vol}(D)
+&=\iiint_D 1\,dz\,dy\,dx
+ =\int_0^1\int_0^{1-x}\int_0^{1-x-y} 1\,dz\,dy\,dx\\
+&=\int_0^1\int_0^{1-x} (1-x-y)\,dy\,dx
+ =\int_0^1 \left[-\frac{(1-x-y)^2}{2}\right]_{y=0}^{y=1-x} dx\\
+&=\int_0^1 \frac{(1-x)^2}{2}\,dx
+ =\left[-\frac{(1-x)^3}{6}\right]_0^1
+ =\frac{1}{6}.
+\end{align*}
+Therefore, the joint PDF of $(X,Y,Z)$ is
+\[
+f_{X,Y,Z}(x,y,z)=
+\begin{cases}
+6, & (x,y,z)\in D,\\
+0, & \text{otherwise,}
+\end{cases}
+\]
+with support $D=\{(x,y,z)\in\mathbb{R}^3:x>0,\ y>0,\ z>0,\ x+y+z<1\}$.
+
+To obtain $f_{X,Y}(x,y)$, we integrate out $z$. For a point $(x,y)$ to admit some $z$ with $(x,y,z)\in D$, we must have $x>0$, $y>0$, and $1-x-y>0$ (i.e., $x+y<1$), in which case $0<z<1-x-y$. Hence, for $(x,y)$ in the triangle $D_{XY}=\{(x,y)\in\mathbb{R}^2:x>0,\ y>0,\ x+y<1\}$,
+\[
+f_{X,Y}(x,y)=\int_0^{1-x-y} 6\,dz=6(1-x-y),
+\]
+and $f_{X,Y}(x,y)=0$ otherwise. Thus
+\[
+f_{X,Y}(x,y)=
+\begin{cases}
+6(1-x-y), & x>0,\ y>0,\ x+y<1,\\
+0, & \text{otherwise,}
+\end{cases}
+\]
+with support $D_{XY}=\{(x,y)\in\mathbb{R}^2:x>0,\ y>0,\ x+y<1\}$.
+
+\partsol{b}
+For $0<x<1$, integrating $f_{X,Y}(x,y)$ over $0<y<1-x$ gives the marginal PDF of $X$:
+\[
+f_X(x)=\int_0^{1-x} 6(1-x-y)\,dy
+=6\left[-\frac{(1-x-y)^2}{2}\right]_{y=0}^{y=1-x}
+=3(1-x)^2.
+\]
+For $x\leq 0$ or $x\geq 1$, $f_X(x)=0$. Thus
+\[
+f_X(x)=
+\begin{cases}
+3(1-x)^2, & 0<x<1,\\
+0, & \text{otherwise.}
+\end{cases}
+\]
+
+For any fixed $x\in(0,1)$, we have $f_X(x)=3(1-x)^2>0$, so the conditional PDF of $Y$ given $X=x$ is
+\[
+f_{Y\mid X}(y\mid x)=\frac{f_{X,Y}(x,y)}{f_X(x)}=
+\begin{cases}
+\dfrac{6(1-x-y)}{3(1-x)^2}=\dfrac{2(1-x-y)}{(1-x)^2}, & 0<y<1-x,\\[8pt]
+0, & \text{otherwise.}
+\end{cases}
+\]
+
+\newpage
+Now we compute $P(Y>X\mid X=x)=P(Y>x\mid X=x)$ for $0<x<1$:
+\begin{itemize}[leftmargin=*,itemsep=3pt]
+\item If $0<x<\frac{1}{2}$, then $x<1-x$, so the region $\{y>x\}\cap(0,1-x)=(x,1-x)$ is nonempty and
+\begin{align*}
+P(Y>X\mid X=x)
+&=\int_x^{1-x}\frac{2(1-x-y)}{(1-x)^2}\,dy\\
+&=\frac{1}{(1-x)^2}\left[-(1-x-y)^2\right]_{y=x}^{y=1-x}\\
+&=\frac{(1-2x)^2}{(1-x)^2}
+ =\left(\frac{1-2x}{1-x}\right)^2.
+\end{align*}
+\item If $\frac{1}{2}\leq x<1$, then $x\geq 1-x$, so $f_{Y\mid X}(y\mid x)=0$ for all $y>x$, and therefore $P(Y>X\mid X=x)=0$.
+\end{itemize}
+Hence, for $0<x<1$,
+\[
+P(Y>X\mid X=x)=
+\begin{cases}
+\left(\dfrac{1-2x}{1-x}\right)^2, & 0<x<\dfrac{1}{2},\\[10pt]
+0, & \dfrac{1}{2}\leq x<1.
+\end{cases}
+\]
+
+\partsol{c}
+First we compute the first two moments of $X$ using $f_X(x)=3(1-x)^2$ on $(0,1)$:
+\begin{align*}
+\E[X]&=\int_0^1 3x(1-x)^2\,dx=3\int_0^1 (x-2x^2+x^3)\,dx=3\left(\frac{1}{2}-\frac{2}{3}+\frac{1}{4}\right)=\frac{1}{4},\\
+\E[X^2]&=\int_0^1 3x^2(1-x)^2\,dx=3\int_0^1 (x^2-2x^3+x^4)\,dx=3\left(\frac{1}{3}-\frac{1}{2}+\frac{1}{5}\right)=\frac{1}{10}.
+\end{align*}
+Thus
+\[
+\Var(X)=\E[X^2]-(\E[X])^2=\frac{1}{10}-\frac{1}{16}=\frac{3}{80}.
+\]
+By symmetry of the region $D$ (and of $f_{X,Y}$) in $x$ and $y$, $Y$ has the same marginal distribution as $X$, so
+\[
+\E[Y]=\frac{1}{4},\qquad \Var(Y)=\frac{3}{80}.
+\]
+
+Next, we compute $\E[XY]$:
+\begin{align*}
+\E[XY]
+&=\int_0^1\int_0^{1-x} 6xy(1-x-y)\,dy\,dx\\
+&=6\int_0^1 x\left[(1-x)\frac{y^2}{2}-\frac{y^3}{3}\right]_{y=0}^{y=1-x} dx\\
+&=6\int_0^1 x\cdot\frac{(1-x)^3}{6}\,dx
+ =\int_0^1 x(1-x)^3\,dx.
+\end{align*}
+Substituting $u=1-x$ gives
+\[
+\E[XY]=\int_0^1 (1-u)u^3\,du=\left[\frac{u^4}{4}-\frac{u^5}{5}\right]_0^1=\frac{1}{4}-\frac{1}{5}=\frac{1}{20}.
+\]
+Therefore,
+\[
+\Cov(X,Y)=\E[XY]-\E[X]\E[Y]=\frac{1}{20}-\frac{1}{4}\cdot\frac{1}{4}=\frac{4-5}{80}=-\frac{1}{80},
+\]
+and
+\[
+\Corr(X,Y)=\frac{\Cov(X,Y)}{\sqrt{\Var(X)\Var(Y)}}=\frac{-1/80}{3/80}=-\frac{1}{3}.
+\]
+
+\textbf{Independence:} $X$ and $Y$ are \textbf{not independent}. Because $\Cov(X,Y)=-\frac{1}{80}\neq 0$, they cannot be independent (independent random variables must have zero covariance). Equivalently, the support $D_{XY}=\{(x,y):x>0,\ y>0,\ x+y<1\}$ is a triangle rather than a Cartesian product of intervals, and $f_{Y\mid X}(y\mid x)$ explicitly depends on $x$.
 \problem{3}{15}
 Let $S$ be a discrete random variable satisfying
 \[
@@ -95,6 +324,85 @@ where $0<\rho<1$.
 \item Find the posterior probability $P(S=1\mid X=x,Y=y)$. Express your answer explicitly in terms of $x,y,\rho$.
 \item Derive the MGF of $X+Y$. Determine whether $(X,Y)$ is Bivariate Normal and whether $X$ and $Y$ are independent. Justify both conclusions.
 \end{parts}
+
+\solhead
+\partsol{a}
+Let $\phi(u)=\frac{1}{\sqrt{2\pi}}e^{-u^2/2}$ denote the standard Normal PDF. Conditional on $S=s$ (for either $s=1$ or $s=-1$), $(X,Y)$ is Bivariate Normal with mean vector $\boldsymbol{\mu}=(0,0)^\top$ and diagonal variance entries $\Var(X\mid S=s)=\Var(Y\mid S=s)=1$. Hence the conditional marginal distributions satisfy
+\[
+X\mid(S=s)\sim\N(0,1)\qquad\text{and}\qquad Y\mid(S=s)\sim\N(0,1)
+\]
+for both $s=1$ and $s=-1$. By the Law of Total Probability for densities, for all $x\in\mathbb{R}$,
+\[
+f_X(x)=P(S=1)f_{X\mid S}(x\mid 1)+P(S=-1)f_{X\mid S}(x\mid -1)
+=\frac{1}{2}\phi(x)+\frac{1}{2}\phi(x)=\phi(x),
+\]
+so $X\sim\N(0,1)$. Identically, for all $y\in\mathbb{R}$,
+\[
+f_Y(y)=P(S=1)f_{Y\mid S}(y\mid 1)+P(S=-1)f_{Y\mid S}(y\mid -1)
+=\frac{1}{2}\phi(y)+\frac{1}{2}\phi(y)=\phi(y),
+\]
+so $Y\sim\N(0,1)$.
+
+To compute $\Cov(X,Y)$, note that $\E[X]=\E[Y]=0$, so $\Cov(X,Y)=\E[XY]$. Conditional on $S=s$,
+\[
+\E[XY\mid S=s]=\Cov(X,Y\mid S=s)+\E[X\mid S=s]\E[Y\mid S=s]=s\rho+0=s\rho.
+\]
+By the Law of Total Expectation (Adam's Law),
+\[
+\Cov(X,Y)=\E[XY]=\E\bigl[\E[XY\mid S]\bigr]=P(S=1)(\rho)+P(S=-1)(-\rho)=\frac{1}{2}\rho-\frac{1}{2}\rho=0.
+\]
+
+\partsol{b}
+Given $S=s\in\{1,-1\}$, $(X,Y)$ is Bivariate Normal with means $0$, variances $1$, and correlation $s\rho$. Since $(s\rho)^2=\rho^2$ and $0<\rho<1$, the conditional joint PDF is
+\[
+f_{X,Y\mid S}(x,y\mid s)=\frac{1}{2\pi\sqrt{1-\rho^2}}\exp\!\left(-\frac{x^2-2s\rho xy+y^2}{2(1-\rho^2)}\right).
+\]
+Since $P(S=1)=P(S=-1)=\frac{1}{2}$, the common positive factor $\frac{1}{4\pi\sqrt{1-\rho^2}}\exp\!\bigl(-\frac{x^2+y^2}{2(1-\rho^2)}\bigr)$ cancels between numerator and denominator. By Bayes' Rule, we obtain
+\begin{align*}
+P(S=1\mid X=x,Y=y)
+&=\frac{P(S=1)f_{X,Y\mid S}(x,y\mid 1)}{P(S=1)f_{X,Y\mid S}(x,y\mid 1)+P(S=-1)f_{X,Y\mid S}(x,y\mid -1)}\\
+&=\frac{\exp\!\left(\dfrac{\rho xy}{1-\rho^2}\right)}{\exp\!\left(\dfrac{\rho xy}{1-\rho^2}\right)+\exp\!\left(-\dfrac{\rho xy}{1-\rho^2}\right)}\\
+&=\frac{1}{1+\exp\!\left(-\dfrac{2\rho xy}{1-\rho^2}\right)}.
+\end{align*}
+
+\partsol{c}
+Conditional on $S=s$, $(X,Y)$ is Bivariate Normal, so the linear combination $X+Y$ is Normal with mean
+\[
+\E[X+Y\mid S=s]=\E[X\mid S=s]+\E[Y\mid S=s]=0
+\]
+and variance
+\[
+\Var(X+Y\mid S=s)=\Var(X\mid S=s)+\Var(Y\mid S=s)+2\Cov(X,Y\mid S=s)=1+1+2s\rho=2(1+s\rho).
+\]
+Recall that a $\N(0,\sigma^2)$ random variable has MGF $e^{\sigma^2 t^2/2}$. Hence
+\[
+\E\bigl[e^{t(X+Y)}\mid S=1\bigr]=e^{(1+\rho)t^2},\qquad
+\E\bigl[e^{t(X+Y)}\mid S=-1\bigr]=e^{(1-\rho)t^2}.
+\]
+By the Law of Total Expectation, the MGF of $X+Y$ is, for all $t\in\mathbb{R}$,
+\[
+M_{X+Y}(t)=\E\bigl[e^{t(X+Y)}\bigr]
+=\frac{1}{2}e^{(1+\rho)t^2}+\frac{1}{2}e^{(1-\rho)t^2}
+=e^{t^2}\cosh(\rho t^2).
+\]
+
+\textbf{Is $(X,Y)$ Bivariate Normal? No.}
+By definition of a Bivariate Normal distribution, every linear combination of $X$ and $Y$---in particular $X+Y$---must be Normally distributed. From part (a), $\E[X+Y]=0$ and
+\[
+\Var(X+Y)=\Var(X)+\Var(Y)+2\Cov(X,Y)=1+1+0=2.
+\]
+If $X+Y$ were Normal, it would have to follow $\N(0,2)$, whose MGF is $e^{t^2}$. However, since $0<\rho<1$, for every $t\neq 0$ we have $\cosh(\rho t^2)>1$ and hence
+\[
+M_{X+Y}(t)=e^{t^2}\cosh(\rho t^2)>e^{t^2}.
+\]
+By uniqueness of MGFs, $X+Y$ is not Normal, and therefore $(X,Y)$ is \textbf{not Bivariate Normal}.
+
+\textbf{Are $X$ and $Y$ independent? No.}
+If $X$ and $Y$ were independent, then since marginally $X\sim\N(0,1)$ and $Y\sim\N(0,1)$ from part (a), the MGF of $X+Y$ would factor as
+\[
+M_{X+Y}(t)=M_X(t)M_Y(t)=e^{t^2/2}\cdot e^{t^2/2}=e^{t^2}\qquad\text{for all } t\in\mathbb{R}.
+\]
+Since $M_{X+Y}(t)=e^{t^2}\cosh(\rho t^2)\neq e^{t^2}$ for all $t\neq 0$ (as $\rho>0$), $X$ and $Y$ are \textbf{not independent}. (Equivalently, the unconditional joint PDF evaluated at $(0,0)$ is $f_{X,Y}(0,0)=\frac{1}{2\pi\sqrt{1-\rho^2}}>\frac{1}{2\pi}=f_X(0)f_Y(0)$.)
 \problem{4}{20}
 Let $Z_1,Z_2,Z_3\overset{\mathrm{i.i.d.}}{\sim}\N(0,1)$. Define
 \[
@@ -109,6 +417,138 @@ P(Y>0\mid X=1,W=0).
 \]
 Express your answer in terms of the standard Normal CDF $\Phi$.
 \end{parts}
+
+\solhead
+\partsol{a}
+By definition, a random vector $(X,Y,W)^\top$ is Multivariate Normal if every linear combination $c_1 X+c_2 Y+c_3 W$ (with $c_1,c_2,c_3\in\mathbb{R}$) has a Normal distribution (allowing a degenerate Normal constant when all coefficients vanish). For any constants $c_1,c_2,c_3\in\mathbb{R}$,
+\begin{align*}
+c_1 X+c_2 Y+c_3 W
+&=c_1(Z_1+Z_2)+c_2(Z_1+2Z_2+3Z_3)+c_3(Z_2+Z_3)\\
+&=(c_1+c_2)Z_1+(c_1+2c_2+c_3)Z_2+(3c_2+c_3)Z_3.
+\end{align*}
+Since $Z_1,Z_2,Z_3\overset{\mathrm{i.i.d.}}{\sim}\N(0,1)$ are independent Normal random variables, any linear combination of them is Normally distributed (with mean $0$ and variance $(c_1+c_2)^2+(c_1+2c_2+c_3)^2+(3c_2+c_3)^2$). Therefore, $(X,Y,W)$ is a \textbf{Multivariate Normal} random vector.
+
+\textbf{Mean vector:} By linearity of expectation and $\E[Z_i]=0$,
+\[
+\E[X]=\E[Y]=\E[W]=0,\qquad\text{so}\qquad \boldsymbol{\mu}=\begin{pmatrix}0\\0\\0\end{pmatrix}.
+\]
+
+\textbf{Covariance matrix:} Letting $\mathbf{Z}=(Z_1,Z_2,Z_3)^\top$, we have $(X,Y,W)^\top=\mathbf{A}\mathbf{Z}$ with
+\[
+\mathbf{A}=\begin{pmatrix}1 & 1 & 0\\ 1 & 2 & 3\\ 0 & 1 & 1\end{pmatrix}.
+\]
+Using bilinearity of covariance and $\Cov(Z_i,Z_j)=\delta_{ij}$ (equivalently $\boldsymbol{\Sigma}=\mathbf{A}\mathbf{A}^\top$):
+\begin{align*}
+\Var(X)&=1^2+1^2=2, & \Cov(X,Y)&=1\cdot 1+1\cdot 2+0\cdot 3=3,\\
+\Var(Y)&=1^2+2^2+3^2=14, & \Cov(X,W)&=1\cdot 0+1\cdot 1+0\cdot 1=1,\\
+\Var(W)&=1^2+1^2=2, & \Cov(Y,W)&=1\cdot 0+2\cdot 1+3\cdot 1=5.
+\end{align*}
+Hence the covariance matrix is
+\[
+\boldsymbol{\Sigma}=
+\begin{pmatrix}
+2 & 3 & 1\\
+3 & 14 & 5\\
+1 & 5 & 2
+\end{pmatrix}.
+\]
+
+\textbf{Joint MGF:} For any $(s,t,r)\in\mathbb{R}^3$,
+\[
+sX+tY+rW=(s+t)Z_1+(s+2t+r)Z_2+(3t+r)Z_3.
+\]
+Using the independence of $Z_1,Z_2,Z_3\sim\N(0,1)$ and $\E[e^{cZ_i}]=e^{c^2/2}$,
+\begin{align*}
+M_{X,Y,W}(s,t,r)
+&=\E\bigl[e^{sX+tY+rW}\bigr]\\
+&=\E\bigl[e^{(s+t)Z_1}\bigr]\,\E\bigl[e^{(s+2t+r)Z_2}\bigr]\,\E\bigl[e^{(3t+r)Z_3}\bigr]\\
+&=\exp\!\left(\frac{1}{2}\Bigl[(s+t)^2+(s+2t+r)^2+(3t+r)^2\Bigr]\right)\\
+&=\exp\!\left(\frac{1}{2}\Bigl[2s^2+14t^2+2r^2+6st+2sr+10tr\Bigr]\right)\\
+&=\exp\!\left(s^2+7t^2+r^2+3st+sr+5tr\right), \qquad (s,t,r)\in\mathbb{R}^3.
+\end{align*}
+
+\partsol{b}
+For $R=Y-aX-bW$ to be independent of $(X,W)$, we necessarily need $\Cov(R,X)=0$ and $\Cov(R,W)=0$. Using the entries of $\boldsymbol{\Sigma}$ from part (a):
+\begin{align*}
+\Cov(R,X)&=\Cov(Y,X)-a\Var(X)-b\Cov(W,X)=3-2a-b=0,\\
+\Cov(R,W)&=\Cov(Y,W)-a\Cov(X,W)-b\Var(W)=5-a-2b=0.
+\end{align*}
+From the first equation, $b=3-2a$. Substituting into the second gives
+\[
+5-a-2(3-2a)=0 \implies 3a-1=0 \implies a=\frac{1}{3},
+\]
+and hence
+\[
+b=3-\frac{2}{3}=\frac{7}{3}.
+\]
+
+With $a=\frac{1}{3}$ and $b=\frac{7}{3}$, we express $R$ in terms of $Z_1,Z_2,Z_3$:
+\begin{align*}
+R&=Y-\frac{1}{3}X-\frac{7}{3}W\\
+ &=(Z_1+2Z_2+3Z_3)-\frac{1}{3}(Z_1+Z_2)-\frac{7}{3}(Z_2+Z_3)\\
+ &=\frac{2}{3}Z_1-\frac{2}{3}Z_2+\frac{2}{3}Z_3
+  =\frac{2}{3}(Z_1-Z_2+Z_3).
+\end{align*}
+
+\textbf{Proof of independence:} We compute the joint MGF of $(R,X,W)$ for any $(u,v,w)\in\mathbb{R}^3$. First,
+\[
+uR+vX+wW=\left(\frac{2}{3}u+v\right)Z_1+\left(-\frac{2}{3}u+v+w\right)Z_2+\left(\frac{2}{3}u+w\right)Z_3.
+\]
+Since $Z_1,Z_2,Z_3\overset{\mathrm{i.i.d.}}{\sim}\N(0,1)$,
+\begin{align*}
+M_{R,X,W}(u,v,w)
+&=\E\bigl[e^{uR+vX+wW}\bigr]\\
+&=\exp\!\left(\frac{1}{2}\left[\left(\frac{2}{3}u+v\right)^2+\left(-\frac{2}{3}u+v+w\right)^2+\left(\frac{2}{3}u+w\right)^2\right]\right).
+\end{align*}
+Notice that all cross terms involving $u$ cancel identically:
+\[
+\frac{4}{3}uv-\frac{4}{3}u(v+w)+\frac{4}{3}uw=0,
+\]
+while the $u^2$ terms sum to $3\cdot\left(\frac{2}{3}\right)^2 u^2=\frac{4}{3}u^2$. Hence
+\begin{align*}
+M_{R,X,W}(u,v,w)
+&=\exp\!\left(\frac{2}{3}u^2\right)\cdot\exp\!\left(\frac{1}{2}\bigl[v^2+(v+w)^2+w^2\bigr]\right)\\
+&=M_R(u)\,M_{X,W}(v,w)
+\end{align*}
+for all $(u,v,w)\in\mathbb{R}^3$. By the uniqueness of joint MGFs, $R$ is \textbf{independent} of the random vector $(X,W)$.
+
+\textbf{Distribution of $R$:} Since $R=\frac{2}{3}(Z_1-Z_2+Z_3)$ is a linear combination of independent $\N(0,1)$ random variables, $R$ is Normal with
+\[
+\E[R]=0,\qquad \Var(R)=\left(\frac{2}{3}\right)^2(1+1+1)=\frac{4}{3}.
+\]
+(This also matches $M_R(u)=\exp\bigl(\frac{2}{3}u^2\bigr)=\exp\bigl(\frac{1}{2}\cdot\frac{4}{3}u^2\bigr)$.) Thus
+\[
+R\sim\N\!\left(0,\frac{4}{3}\right).
+\]
+
+\partsol{c}
+From part (b), we can decompose $Y$ as
+\[
+Y=\frac{1}{3}X+\frac{7}{3}W+R,
+\]
+where $R\sim\N\bigl(0,\frac{4}{3}\bigr)$ is independent of $(X,W)$. Therefore, for any $x,w,y\in\mathbb{R}$,
+\begin{align*}
+P(Y\leq y\mid X=x,W=w)
+&=P\!\left(\frac{1}{3}X+\frac{7}{3}W+R\leq y\;\middle|\; X=x,W=w\right)\\
+&=P\!\left(R\leq y-\frac{1}{3}x-\frac{7}{3}w\;\middle|\; X=x,W=w\right)\\
+&=P\!\left(R\leq y-\frac{1}{3}x-\frac{7}{3}w\right),
+\end{align*}
+where the last equality holds because $R\indep(X,W)$. Since $R\sim\N\bigl(0,\frac{4}{3}\bigr)$, shifting by the constant $\frac{1}{3}x+\frac{7}{3}w$ gives
+\[
+Y\mid(X=x,W=w)\sim\N\!\left(\frac{1}{3}x+\frac{7}{3}w,\;\frac{4}{3}\right).
+\]
+
+Setting $x=1$ and $w=0$, we obtain
+\[
+Y\mid(X=1,W=0)\sim\N\!\left(\frac{1}{3},\;\frac{4}{3}\right).
+\]
+Standardizing with mean $\frac{1}{3}$ and standard deviation $\sqrt{\frac{4}{3}}=\frac{2}{\sqrt{3}}$ yields
+\begin{align*}
+P(Y>0\mid X=1,W=0)
+&=P\!\left(\frac{Y-1/3}{2/\sqrt{3}}>\frac{0-1/3}{2/\sqrt{3}}\;\middle|\; X=1,W=0\right)\\
+&=1-\Phi\!\left(-\frac{\sqrt{3}}{6}\right)
+ =\Phi\!\left(\frac{\sqrt{3}}{6}\right).
+\end{align*}
 \problem{5}{20}
 Let $X\sim\Expo(\lambda)$ and $Y\sim\Expo(\mu)$ be independent random variables, where $\lambda,\mu>0$ are rate parameters. Define
 \[
@@ -119,6 +559,149 @@ T=X+Y,\qquad R=\frac{X}{X+Y}.
 \item (5 points) Find the marginal PDF of $R$ and use it to compute $P(R>1/2)$.
 \item (8 points) Prove that $T$ and $R$ are independent if and only if $\lambda=\mu$. When $\lambda=\mu$, identify the marginal distribution of $R$ and find the marginal PDF of $T$.
 \end{parts}
+
+\solhead
+\partsol{a}
+\textbf{Inverse transformation:} From $t=x+y$ and $r=\frac{x}{x+y}=\frac{x}{t}$, we solve for $(x,y)$ in terms of $(t,r)$:
+\[
+x=tr,\qquad y=t-x=t(1-r).
+\]
+
+\textbf{Support of $(T,R)$:} The support of $(X,Y)$ is $(0,\infty)\times(0,\infty)$. Whenever $x>0$ and $y>0$, we have $t=x+y>0$ and $0<r=\frac{x}{x+y}<1$. Conversely, for any $t>0$ and $0<r<1$, we have $x=tr>0$ and $y=t(1-r)>0$. Hence the transformation is a smooth bijection between $(0,\infty)\times(0,\infty)$ and $(0,\infty)\times(0,1)$, and the support of $(T,R)$ is
+\[
+S_{T,R}=\{(t,r)\in\mathbb{R}^2:t>0,\ 0<r<1\}.
+\]
+
+\textbf{Jacobian determinant:} For the inverse transformation $(x,y)=\bigl(tr,\,t(1-r)\bigr)$, the Jacobian determinant is
+\[
+\frac{\partial(x,y)}{\partial(t,r)}
+=\det\begin{pmatrix}
+\dfrac{\partial x}{\partial t} & \dfrac{\partial x}{\partial r}\\[8pt]
+\dfrac{\partial y}{\partial t} & \dfrac{\partial y}{\partial r}
+\end{pmatrix}
+=\det\begin{pmatrix}
+r & t\\
+1-r & -t
+\end{pmatrix}
+=-rt-t(1-r)=-t.
+\]
+Hence $\left|\dfrac{\partial(x,y)}{\partial(t,r)}\right|=|-t|=t$ for $t>0$.
+
+\textbf{Joint PDF $f_{T,R}(t,r)$:} Since $X\sim\Expo(\lambda)$ and $Y\sim\Expo(\mu)$ are independent,
+\[
+f_{X,Y}(x,y)=
+\begin{cases}
+\lambda\mu e^{-\lambda x-\mu y}, & x>0,\ y>0,\\
+0, & \text{otherwise.}
+\end{cases}
+\]
+By the two-dimensional change-of-variables formula, for $t>0$ and $0<r<1$,
+\begin{align*}
+f_{T,R}(t,r)
+&=f_{X,Y}\bigl(tr,\,t(1-r)\bigr)\left|\frac{\partial(x,y)}{\partial(t,r)}\right|\\
+&=\lambda\mu\exp\!\bigl(-\lambda tr-\mu t(1-r)\bigr)\cdot t\\
+&=\lambda\mu t\exp\!\bigl(-t(\lambda r+\mu(1-r))\bigr),
+\end{align*}
+and $f_{T,R}(t,r)=0$ otherwise. Thus
+\[
+f_{T,R}(t,r)=
+\begin{cases}
+\lambda\mu t\exp\!\bigl(-t(\lambda r+\mu(1-r))\bigr), & t>0,\ 0<r<1,\\
+0, & \text{otherwise.}
+\end{cases}
+\]
+
+\partsol{b}
+For any $r\in(0,1)$, let $c(r)=\lambda r+\mu(1-r)>0$. Integrating $f_{T,R}(t,r)$ over $t\in(0,\infty)$ via integration by parts gives
+\begin{align*}
+f_R(r)
+&=\int_0^\infty \lambda\mu t e^{-c(r)t}\,dt\\
+&=\lambda\mu\left(\left[-\frac{t}{c(r)}e^{-c(r)t}\right]_{t=0}^{t=\infty}+\frac{1}{c(r)}\int_0^\infty e^{-c(r)t}\,dt\right)\\
+&=\lambda\mu\left(0+\frac{1}{c(r)^2}\right)
+ =\frac{\lambda\mu}{\bigl(\lambda r+\mu(1-r)\bigr)^2}.
+\end{align*}
+For $r\notin(0,1)$, $f_R(r)=0$. Hence
+\[
+f_R(r)=
+\begin{cases}
+\dfrac{\lambda\mu}{\bigl(\lambda r+\mu(1-r)\bigr)^2}, & 0<r<1,\\[10pt]
+0, & \text{otherwise.}
+\end{cases}
+\]
+
+Now we compute $P(R>1/2)=\int_{1/2}^1 f_R(r)\,dr$:
+\begin{itemize}[leftmargin=*,itemsep=3pt]
+\item If $\lambda\neq\mu$, write $\lambda r+\mu(1-r)=\mu+(\lambda-\mu)r$ and substitute $u=\mu+(\lambda-\mu)r$ (so $du=(\lambda-\mu)\,dr$; $u=\frac{\lambda+\mu}{2}$ at $r=\frac{1}{2}$ and $u=\lambda$ at $r=1$):
+\begin{align*}
+P\!\left(R>\frac{1}{2}\right)
+&=\int_{1/2}^1\frac{\lambda\mu}{\bigl(\mu+(\lambda-\mu)r\bigr)^2}\,dr
+ =\frac{\lambda\mu}{\lambda-\mu}\left[-\frac{1}{u}\right]_{u=(\lambda+\mu)/2}^{u=\lambda}\\
+&=\frac{\lambda\mu}{\lambda-\mu}\left(\frac{2}{\lambda+\mu}-\frac{1}{\lambda}\right)
+ =\frac{\lambda\mu}{\lambda-\mu}\cdot\frac{\lambda-\mu}{\lambda(\lambda+\mu)}
+ =\frac{\mu}{\lambda+\mu}.
+\end{align*}
+\item If $\lambda=\mu$, then $f_R(r)=\frac{\lambda^2}{\lambda^2}=1$ for $0<r<1$, so
+\[
+P\!\left(R>\frac{1}{2}\right)=\int_{1/2}^1 1\,dr=\frac{1}{2}=\frac{\mu}{\lambda+\mu}.
+\]
+\end{itemize}
+In all cases,
+\[
+P\!\left(R>\frac{1}{2}\right)=\frac{\mu}{\lambda+\mu}.
+\]
+
+\partsol{c}
+\textbf{($\Leftarrow$) Suppose $\lambda=\mu$.}
+Then $\lambda r+\mu(1-r)=\lambda$ for all $r\in(0,1)$, so the joint PDF becomes
+\[
+f_{T,R}(t,r)=
+\begin{cases}
+\bigl(\lambda^2 t e^{-\lambda t}\bigr)\cdot 1, & t>0,\ 0<r<1,\\
+0, & \text{otherwise.}
+\end{cases}
+\]
+From part (b), the marginal PDF of $R$ is $f_R(r)=1$ for $0<r<1$ and $0$ otherwise, i.e., $R\sim\Unif(0,1)$. Integrating $f_{T,R}(t,r)$ over $r\in(0,1)$ gives the marginal PDF of $T$:
+\[
+f_T(t)=\int_0^1 \lambda^2 t e^{-\lambda t}\,dr=
+\begin{cases}
+\lambda^2 t e^{-\lambda t}, & t>0,\\
+0, & \text{otherwise}
+\end{cases}
+\]
+(so $T\sim\operatorname{Gamma}(2,\lambda)$). Since $f_{T,R}(t,r)=f_T(t)f_R(r)$ for all $(t,r)\in\mathbb{R}^2$, $T$ and $R$ are independent.
+
+\textbf{($\Rightarrow$) Suppose $T$ and $R$ are independent.}
+Then $f_{T,R}(t,r)=f_T(t)f_R(r)$ holds for almost all $(t,r)\in(0,\infty)\times(0,1)$. Because $f_{T,R}(t,r)$ is continuous on $(0,\infty)\times(0,1)$, $f_R(r)$ is continuous on $(0,1)$, and $f_T(t)=\int_0^1 f_{T,R}(t,r)\,dr$ is continuous on $(0,\infty)$, the factorization
+\[
+f_{T,R}(t,r)=f_T(t)f_R(r)
+\]
+holds for \emph{all} $t>0$ and $r\in(0,1)$. Moreover, $f_{T,R}(t,r)>0$ on $(0,\infty)\times(0,1)$, so $f_T(t)>0$ and $f_R(r)>0$ on their supports. Therefore, for any $t_1,t_2>0$ and $r_1,r_2\in(0,1)$,
+\[
+\frac{f_{T,R}(t_1,r_1)}{f_{T,R}(t_2,r_1)}=\frac{f_T(t_1)}{f_T(t_2)}=\frac{f_{T,R}(t_1,r_2)}{f_{T,R}(t_2,r_2)}.
+\]
+Substituting $f_{T,R}(t,r)=\lambda\mu t\exp\!\bigl(-t(\lambda r+\mu(1-r))\bigr)$ yields
+\[
+\frac{t_1}{t_2}\exp\!\bigl(-(t_1-t_2)(\lambda r_1+\mu(1-r_1))\bigr)
+=\frac{t_1}{t_2}\exp\!\bigl(-(t_1-t_2)(\lambda r_2+\mu(1-r_2))\bigr).
+\]
+Canceling $t_1/t_2>0$ and taking natural logarithms, we obtain
+\[
+-(t_1-t_2)\bigl(\mu+(\lambda-\mu)r_1\bigr)=-(t_1-t_2)\bigl(\mu+(\lambda-\mu)r_2\bigr),
+\]
+which simplifies to
+\[
+(t_1-t_2)(\lambda-\mu)(r_1-r_2)=0.
+\]
+Choosing $t_1=2$, $t_2=1$, $r_1=\frac{1}{2}$, and $r_2=\frac{1}{4}$ gives $1\cdot(\lambda-\mu)\cdot\frac{1}{4}=0$, forcing $\lambda=\mu$.
+
+Thus $T$ and $R$ are independent if and only if $\lambda=\mu$. When $\lambda=\mu$, as shown above, $R\sim\Unif(0,1)$ and the marginal PDF of $T$ is
+\[
+f_T(t)=
+\begin{cases}
+\lambda^2 t e^{-\lambda t}, & t>0,\\
+0, & \text{otherwise.}
+\end{cases}
+\]
 \problem{6}{15}
 Let $X,Y,Z$ be mutually independent continuous random variables with
 \[
@@ -133,4 +716,128 @@ Define $S=X+Y$ and $T=X+Y+Z$.
 P(T>3)\qquad\text{and}\qquad P\left(S>1\mid T=\frac32\right).
 \]
 \end{parts}
+
+\solhead
+\partsol{a}
+Since $X,Y\overset{\mathrm{i.i.d.}}{\sim}\Unif(0,1)$, their PDFs are $f_X(x)=1$ for $0<x<1$ (and $0$ otherwise) and $f_Y(y)=1$ for $0<y<1$ (and $0$ otherwise). By the convolution formula for independent random variables,
+\[
+f_S(s)=\int_{-\infty}^{\infty} f_X(x)f_Y(s-x)\,dx.
+\]
+The integrand equals $1$ precisely when both $0<x<1$ and $0<s-x<1$ (equivalently, $s-1<x<s$), and $0$ otherwise. Combining these inequalities gives the integration interval
+\[
+\max(0,s-1)<x<\min(1,s),
+\]
+which is nonempty if and only if $0<s<2$:
+\begin{itemize}[leftmargin=*,itemsep=3pt]
+\item If $s\leq 0$ or $s\geq 2$, the interval is empty, so $f_S(s)=0$.
+\item If $0<s\leq 1$, then $\max(0,s-1)=0$ and $\min(1,s)=s$, so
+\[
+f_S(s)=\int_0^s 1\,dx=s.
+\]
+\item If $1<s<2$, then $\max(0,s-1)=s-1$ and $\min(1,s)=1$, so
+\[
+f_S(s)=\int_{s-1}^1 1\,dx=1-(s-1)=2-s.
+\]
+\end{itemize}
+Therefore, for all $s\in\mathbb{R}$,
+\[
+f_S(s)=
+\begin{cases}
+s, & 0<s\leq 1,\\
+2-s, & 1<s<2,\\
+0, & \text{otherwise.}
+\end{cases}
+\]
+
+\partsol{b}
+Since $X,Y,Z$ are mutually independent, $S=X+Y$ is independent of $Z\sim\Unif(0,2)$, where $f_Z(z)=\frac{1}{2}$ for $0<z<2$ and $0$ otherwise. Applying the convolution formula to $T=S+Z$:
+\[
+f_T(t)=\int_{-\infty}^{\infty} f_S(s)f_Z(t-s)\,ds.
+\]
+For the integrand to be nonzero, we require simultaneously:
+\[
+0<s<2\quad (\text{support of } f_S)\qquad\text{and}\qquad 0<t-s<2 \iff t-2<s<t\quad (\text{support of } f_Z).
+\]
+Thus the active integration interval for $s$ is
+\[
+\max(0,t-2)<s<\min(2,t),
+\]
+on which $f_Z(t-s)=\frac{1}{2}$. This interval is nonempty if and only if $\max(0,t-2)<\min(2,t)$, i.e., $0<t<4$. Furthermore, because $f_S(s)$ changes formula at $s=1$, we compare the lower limit $\max(0,t-2)$ and upper limit $\min(2,t)$ against $s=1$, giving the following cases:
+
+\begin{itemize}[leftmargin=*,itemsep=4pt]
+\item \textbf{Case 1: $t\leq 0$ or $t\geq 4$.}
+Either $\min(2,t)\leq 0\leq\max(0,t-2)$ (when $t\leq 0$) or $\max(0,t-2)\geq 2\geq\min(2,t)$ (when $t\geq 4$). The integration interval is empty, so $f_T(t)=0$.
+
+\item \textbf{Case 2: $0<t\leq 1$.}
+Here $t-2\leq -1<0$, so $\max(0,t-2)=0$, and $\min(2,t)=t\leq 1$. The integration interval is $(0,t)\subseteq(0,1]$, where $f_S(s)=s$:
+\[
+f_T(t)=\int_0^t s\cdot\frac{1}{2}\,ds=\frac{1}{2}\left[\frac{s^2}{2}\right]_0^t=\frac{t^2}{4}.
+\]
+
+\item \textbf{Case 3: $1<t\leq 2$.}
+Here $t-2\leq 0$, so $\max(0,t-2)=0$, while $\min(2,t)=t\in(1,2]$. Because the interval $(0,t)$ crosses the breakpoint $s=1$, we split it into $(0,1]$ (where $f_S(s)=s$) and $(1,t)$ (where $f_S(s)=2-s$):
+\begin{align*}
+f_T(t)
+&=\frac{1}{2}\int_0^1 s\,ds+\frac{1}{2}\int_1^t (2-s)\,ds\\
+&=\frac{1}{2}\cdot\frac{1}{2}+\frac{1}{2}\left[2s-\frac{s^2}{2}\right]_1^t\\
+&=\frac{1}{4}+\frac{1}{2}\left(2t-\frac{t^2}{2}-\frac{3}{2}\right)
+ =-\frac{t^2}{4}+t-\frac{1}{2}.
+\end{align*}
+
+\item \textbf{Case 4: $2<t\leq 3$.}
+Here $0<t-2\leq 1$, so $\max(0,t-2)=t-2\in(0,1]$, while $\min(2,t)=2$. The interval $(t-2,2)$ again crosses $s=1$, so we split it into $(t-2,1]$ (where $f_S(s)=s$) and $(1,2)$ (where $f_S(s)=2-s$):
+\begin{align*}
+f_T(t)
+&=\frac{1}{2}\int_{t-2}^1 s\,ds+\frac{1}{2}\int_1^2 (2-s)\,ds\\
+&=\frac{1}{2}\left[\frac{s^2}{2}\right]_{t-2}^1+\frac{1}{2}\cdot\frac{1}{2}\\
+&=\frac{1}{4}\bigl(1-(t-2)^2\bigr)+\frac{1}{4}
+ =-\frac{t^2}{4}+t-\frac{1}{2}.
+\end{align*}
+
+\item \textbf{Case 5: $3<t<4$.}
+Here $1<t-2<2$, so $\max(0,t-2)=t-2\in(1,2)$ and $\min(2,t)=2$. The integration interval is $(t-2,2)\subseteq(1,2)$, where $f_S(s)=2-s$:
+\[
+f_T(t)=\frac{1}{2}\int_{t-2}^2 (2-s)\,ds=\frac{1}{2}\left[-\frac{(2-s)^2}{2}\right]_{s=t-2}^{s=2}=\frac{(4-t)^2}{4}.
+\]
+\end{itemize}
+
+Notice that Cases 3 and 4 yield the same expression $-\frac{t^2}{4}+t-\frac{1}{2}=\frac{1}{2}-\frac{(t-2)^2}{4}$. Combining all cases, for all $t\in\mathbb{R}$,
+\[
+f_T(t)=
+\begin{cases}
+\dfrac{t^2}{4}, & 0<t\leq 1,\\[8pt]
+-\dfrac{t^2}{4}+t-\dfrac{1}{2}, & 1<t\leq 3,\\[8pt]
+\dfrac{(4-t)^2}{4}, & 3<t<4,\\[8pt]
+0, & \text{otherwise.}
+\end{cases}
+\]
+
+\partsol{c}
+First, using $f_T(t)$ from part (b),
+\[
+P(T>3)=\int_3^4 \frac{(4-t)^2}{4}\,dt=\left[-\frac{(4-t)^3}{12}\right]_3^4=\frac{1}{12}.
+\]
+
+Second, to compute $P\bigl(S>1\mid T=\frac{3}{2}\bigr)$, we find the joint PDF of $(S,T)$ and the conditional PDF $f_{S\mid T}\bigl(s\mid \frac{3}{2}\bigr)$. Since $T=S+Z$ with $S\indep Z$, given $S=s$ we have $T\mid(S=s)\sim\Unif(s,s+2)$, so $f_{T\mid S}(t\mid s)=f_Z(t-s)$ and hence
+\[
+f_{S,T}(s,t)=f_S(s)f_Z(t-s).
+\]
+Therefore, for any $t\in(0,4)$ (where $f_T(t)>0$),
+\[
+f_{S\mid T}(s\mid t)=\frac{f_{S,T}(s,t)}{f_T(t)}=\frac{f_S(s)f_Z(t-s)}{f_T(t)}.
+\]
+At $t=\frac{3}{2}\in(1,3]$,
+\[
+f_T\!\left(\frac{3}{2}\right)=-\frac{(3/2)^2}{4}+\frac{3}{2}-\frac{1}{2}=-\frac{9}{16}+1=\frac{7}{16}.
+\]
+For $s>1$, the integrand $f_S(s)f_Z\bigl(\frac{3}{2}-s\bigr)$ is nonzero when $1<s<2$ and $0<\frac{3}{2}-s<2$ (i.e., $-\frac{1}{2}<s<\frac{3}{2}$), which gives $1<s<\frac{3}{2}$, where $f_S(s)=2-s$ and $f_Z\bigl(\frac{3}{2}-s\bigr)=\frac{1}{2}$. Therefore,
+\begin{align*}
+P\!\left(S>1\;\middle|\; T=\frac{3}{2}\right)
+&=\int_1^{3/2} f_{S\mid T}\!\left(s\;\middle|\; \frac{3}{2}\right) ds\\
+&=\frac{1}{f_T(3/2)}\int_1^{3/2} (2-s)\cdot\frac{1}{2}\,ds\\
+&=\frac{16}{7}\cdot\frac{1}{2}\left[-\frac{(2-s)^2}{2}\right]_{s=1}^{s=3/2}\\
+&=\frac{8}{7}\cdot\frac{1-1/4}{2}
+ =\frac{8}{7}\cdot\frac{3}{8}
+ =\frac{3}{7}.
+\end{align*}
 \end{document}
