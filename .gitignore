@@ -13,6 +13,6 @@ a.out
 .env.*
 !.env.example
 
-/Python/uv.lock
-
+/Python/
+/EE115B/
 /tmp/

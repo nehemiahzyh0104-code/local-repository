@@ -1,108 +1,13 @@
-#ifndef DYNARRAY_HPP
-#define DYNARRAY_HPP 1
+#ifndef EXPR_TYPE_CHECK_HPP
+#define EXPR_TYPE_CHECK_HPP
 
-#include <cstddef>
-#include <stdexcept>
+#include "expr.hpp"
 
-#ifndef P2_CC_INCLUDED
-#define P2_CC_INCLUDED
+class TypeCheckVisitor;
 
-#include <cstddef>
-#include <stdexcept>
-#include <utility>
+/// @brief Performs type checking on the expression @c expr, including all of
+/// its subexpressions.
+/// @param expr The expression, which is the root of the AST.
+void typeCheck(Expr &expr);
 
-class Dynarray
-{
-  private:
-    std::size_t size_ = 0;
-    int* data_ = nullptr;
-
-  public:
-    Dynarray() = default;
-
-    explicit Dynarray(std::size_t n)
-      : size_(n)
-      , data_(n == 0 ? nullptr : new int[n]{})
-    {
-    }
-
-    Dynarray(std::size_t n, int x)
-      : Dynarray(n)
-    {
-        for (std::size_t i = 0; i < size_; ++i) {
-            data_[i] = x;
-        }
-    }
-
-    Dynarray(const int* begin, const int* end)
-      : Dynarray(begin == end ? 0 : static_cast<std::size_t>(end - begin))
-    {
-        for (std::size_t i = 0; i < size_; ++i) {
-            data_[i] = begin[i];
-        }
-    }
-
-    ~Dynarray() { delete[] data_; }
-
-    Dynarray(const Dynarray& inpt)
-      : Dynarray(inpt.size_)
-    {
-        for (std::size_t i = 0; i < size_; ++i) {
-            data_[i] = inpt.data_[i];
-        }
-    }
-
-    Dynarray& operator=(const Dynarray& inpt)
-    {
-        if (this != &inpt) {
-            Dynarray copy(inpt);
-            *this = std::move(copy);
-        }
-        return *this;
-    }
-
-    Dynarray(Dynarray&& inpt) noexcept
-      : size_(inpt.size_)
-      , data_(inpt.data_)
-    {
-        inpt.size_ = 0;
-        inpt.data_ = nullptr;
-    }
-
-    Dynarray& operator=(Dynarray&& inpt) noexcept
-    {
-        if (this != &inpt) {
-            delete[] data_;
-
-            size_ = inpt.size_;
-            data_ = inpt.data_;
-
-            inpt.size_ = 0;
-            inpt.data_ = nullptr;
-        }
-        return *this;
-    }
-
-    std::size_t size() const { return size_; }
-
-    bool empty() const { return size_ == 0; }
-
-    int& at(std::size_t i)
-    {
-        if (i >= size_) {
-            throw std::out_of_range{ "Dynarray index out of range!" };
-        }
-        return data_[i];
-    }
-
-    const int& at(std::size_t i) const
-    {
-        if (i >= size_) {
-            throw std::out_of_range{ "Dynarray index out of range!" };
-        }
-        return data_[i];
-    }
-};
-
-#endif
-#endif
+#endif // EXPR_TYPE_CHECK_HPP
