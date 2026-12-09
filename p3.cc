@@ -164,8 +164,7 @@ template<typename T>
 bool
 operator<(const Dynarray<T>& lhs, const Dynarray<T>& rhs)
 {
-    return std::lexicographical_compare(
-      lhs.begin(), lhs.end(), rhs.begin(), rhs.end());
+    return std::lexicographical_compare(lhs.begin(), lhs.end(), rhs.begin(), rhs.end());
 }
 
 template<typename T>
