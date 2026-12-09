@@ -12,7 +12,3 @@ a.out
 .env
 .env.*
 !.env.example
-
-/Python/
-/EE115B/
-/tmp/
