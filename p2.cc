@@ -3,40 +3,54 @@
 
 #include "expr.hpp"
 
-namespace type_check_detail {
-
-inline bool
-isArithmetic(ExprType t)
-{
-    return t == ExprType::Integer || t == ExprType::Float;
-}
-
-inline bool
-isError(ExprType t)
-{
-    return t == ExprType::ErrorType;
-}
-
-/// Common arithmetic type of two arithmetic types.
-inline ExprType
-commonArithType(ExprType a, ExprType b)
-{
-    return (a == ExprType::Integer && b == ExprType::Integer) ? ExprType::Integer : ExprType::Float;
-}
-
-} // namespace type_check_detail
-
 class TypeCheckVisitor : public ExprNodeVisitor
 {
-    // Type-checks a child expression and returns its type.
-    ExprType check(const Expr& expr)
+    static bool isArithmetic(ExprType t) { return t == ExprType::Integer || t == ExprType::Float; }
+
+    template<typename... Types>
+    static bool hasError(Types... types)
+    {
+        return ((types == ExprType::ErrorType) || ...);
+    }
+
+    static ExprType promoteArithmetic(ExprType lhs, ExprType rhs)
+    {
+        if (lhs == ExprType::Integer && rhs == ExprType::Integer) {
+            return ExprType::Integer;
+        }
+        return ExprType::Float;
+    }
+
+    ExprType evalType(const Expr& expr)
     {
         expr.accept(*this);
         return expr.getType();
     }
 
+    template<typename Rule>
+    void checkUnary(UnaryOperator& op, Rule rule)
+    {
+        ExprType operand = evalType(op.getOperand());
+        if (hasError(operand)) {
+            op.setType(ExprType::ErrorType);
+            return;
+        }
+        op.setType(rule(operand));
+    }
+
+    template<typename Rule>
+    void checkBinary(BinaryOperator& op, Rule rule)
+    {
+        ExprType lhs = evalType(op.getLHS());
+        ExprType rhs = evalType(op.getRHS());
+        if (hasError(lhs, rhs)) {
+            op.setType(ExprType::ErrorType);
+            return;
+        }
+        op.setType(rule(lhs, rhs));
+    }
+
   public:
-    // Variables and constants already have their types.
     void visit(Variable&) override {}
     void visit(IntegerConstant&) override {}
     void visit(FloatConstant&) override {}
@@ -44,64 +58,82 @@ class TypeCheckVisitor : public ExprNodeVisitor
 
     void visit(UnaryArithOp& u) override
     {
-        using namespace type_check_detail;
-        auto e = check(u.getOperand());
-        u.setType(isArithmetic(e) ? e : ExprType::ErrorType);
+        checkUnary(u, [](ExprType e) {
+            if (isArithmetic(e)) {
+                return e;
+            }
+            return ExprType::ErrorType;
+        });
     }
 
     void visit(LogicalNotOp& l) override
     {
-        auto e = check(l.getOperand());
-        l.setType(e == ExprType::Boolean ? ExprType::Boolean : ExprType::ErrorType);
+        checkUnary(l, [](ExprType e) {
+            if (e == ExprType::Boolean) {
+                return ExprType::Boolean;
+            }
+            return ExprType::ErrorType;
+        });
     }
 
     void visit(BinaryArithOp& b) override
     {
-        using namespace type_check_detail;
-        auto e = check(b.getLHS());
-        auto f = check(b.getRHS());
-        b.setType(isArithmetic(e) && isArithmetic(f) ? commonArithType(e, f) : ExprType::ErrorType);
+        checkBinary(b, [](ExprType e, ExprType f) {
+            if (isArithmetic(e) && isArithmetic(f)) {
+                return promoteArithmetic(e, f);
+            }
+            return ExprType::ErrorType;
+        });
     }
 
     void visit(EqualityOp& eq) override
     {
-        using namespace type_check_detail;
-        auto e = check(eq.getLHS());
-        auto f = check(eq.getRHS());
-        bool ok = !isError(e) && !isError(f) && (e == f || (isArithmetic(e) && isArithmetic(f)));
-        eq.setType(ok ? ExprType::Boolean : ExprType::ErrorType);
+        checkBinary(eq, [](ExprType e, ExprType f) {
+            if (e == f) {
+                return ExprType::Boolean;
+            } else if (isArithmetic(e) && isArithmetic(f)) {
+                return ExprType::Boolean;
+            }
+            return ExprType::ErrorType;
+        });
     }
 
     void visit(RelationalOp& r) override
     {
-        using namespace type_check_detail;
-        auto e = check(r.getLHS());
-        auto f = check(r.getRHS());
-        r.setType(isArithmetic(e) && isArithmetic(f) ? ExprType::Boolean : ExprType::ErrorType);
+        checkBinary(r, [](ExprType e, ExprType f) {
+            if (isArithmetic(e) && isArithmetic(f)) {
+                return ExprType::Boolean;
+            }
+            return ExprType::ErrorType;
+        });
     }
 
     void visit(BinaryLogicalOp& b) override
     {
-        auto e = check(b.getLHS());
-        auto f = check(b.getRHS());
-        b.setType(e == ExprType::Boolean && f == ExprType::Boolean ? ExprType::Boolean
-                                                                   : ExprType::ErrorType);
+        checkBinary(b, [](ExprType e, ExprType f) {
+            if (e == ExprType::Boolean && f == ExprType::Boolean) {
+                return ExprType::Boolean;
+            }
+            return ExprType::ErrorType;
+        });
     }
 
     void visit(ConditionalOp& c) override
     {
-        using namespace type_check_detail;
-        auto e = check(c.getCondition());
-        auto f = check(c.getExprTrue());
-        auto g = check(c.getExprFalse());
-        ExprType result = ExprType::ErrorType;
-        if (e == ExprType::Boolean && !isError(f) && !isError(g)) {
-            if (isArithmetic(f) && isArithmetic(g))
-                result = commonArithType(f, g);
-            else if (f == g)
-                result = f;
+        ExprType cond = evalType(c.getCondition());
+        ExprType etrue = evalType(c.getExprTrue());
+        ExprType efalse = evalType(c.getExprFalse());
+        if (hasError(cond, etrue, efalse)) {
+            c.setType(ExprType::ErrorType);
+        } else if (cond != ExprType::Boolean) {
+            c.setType(ExprType::ErrorType);
+        } else if (isArithmetic(etrue) && isArithmetic(efalse)) {
+            c.setType(promoteArithmetic(etrue, efalse));
+        } else if (etrue == efalse) {
+            c.setType(etrue);
+        } else {
+            c.setType(ExprType::ErrorType);
         }
-        c.setType(result);
     }
 };
 

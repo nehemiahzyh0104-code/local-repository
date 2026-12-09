@@ -51,7 +51,7 @@ class Variable : public ExprNode
   public:
     double evaluate(double x) const override { return x; }
 
-    double derivative(double /* x */) const override { return 1.0; }
+    double derivative(double) const override { return 1.0; }
 
     std::string toString() const override { return "x"; }
 };
@@ -68,9 +68,9 @@ class Constant : public ExprNode
     {
     }
 
-    double evaluate(double /* x */) const override { return mValue; }
+    double evaluate(double) const override { return mValue; }
 
-    double derivative(double /* x */) const override { return 0.0; }
+    double derivative(double) const override { return 0.0; }
 
     std::string toString() const override { return std::to_string(mValue); }
 };
@@ -91,6 +91,10 @@ class UnaryOperator : public ExprNode
     UnaryOpKind mOpKind;
     Expr mOperand;
 
+    double applySign(double val) const { return mOpKind == UnaryOpKind::UOK_Minus ? -val : val; }
+
+    const char* opSymbol() const { return mOpKind == UnaryOpKind::UOK_Minus ? "-" : "+"; }
+
   public:
     UnaryOperator(UnaryOpKind op, Expr operand)
       : mOpKind{ op }
@@ -98,21 +102,13 @@ class UnaryOperator : public ExprNode
     {
     }
 
-    double evaluate(double x) const override
-    {
-        auto v = mOperand.evaluate(x);
-        return mOpKind == UnaryOpKind::UOK_Minus ? -v : v;
-    }
+    double evaluate(double x) const override { return applySign(mOperand.evaluate(x)); }
 
-    double derivative(double x) const override
-    {
-        auto d = mOperand.derivative(x);
-        return mOpKind == UnaryOpKind::UOK_Minus ? -d : d;
-    }
+    double derivative(double x) const override { return applySign(mOperand.derivative(x)); }
 
     std::string toString() const override
     {
-        return (mOpKind == UnaryOpKind::UOK_Minus ? "-(" : "+(") + mOperand.toString() + ")";
+        return std::string(opSymbol()) + "(" + mOperand.toString() + ")";
     }
 };
 

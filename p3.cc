@@ -30,23 +30,24 @@ class Dynarray
     using const_reverse_iterator = std::reverse_iterator<const_iterator>;
 
   private:
-    size_type m_length = 0;
-    pointer m_storage = nullptr;
+    size_type size_ = 0;
+    pointer data_ = nullptr;
 
   public:
     Dynarray() = default;
 
     explicit Dynarray(size_type n)
-      : m_length{ n }
-      , m_storage{ n == 0 ? nullptr : new value_type[n]{} }
+      : size_(n)
+      , data_(n == 0 ? nullptr : new value_type[n]{})
     {
     }
 
     Dynarray(size_type n, const value_type& x)
       : Dynarray(n)
     {
-        for (size_type i = 0; i != m_length; ++i)
-            m_storage[i] = x;
+        for (size_type i = 0; i < size_; ++i) {
+            data_[i] = x;
+        }
     }
 
     template<typename ForwardIter,
@@ -56,79 +57,79 @@ class Dynarray
     Dynarray(ForwardIter begin, ForwardIter end)
       : Dynarray(static_cast<size_type>(std::distance(begin, end)))
     {
-        for (size_type i = 0; i != m_length; ++i, ++begin)
-            m_storage[i] = *begin;
+        for (size_type i = 0; i < size_; ++i, ++begin) {
+            data_[i] = *begin;
+        }
     }
 
-    Dynarray(const Dynarray& other)
-      : Dynarray(other.m_length)
+    ~Dynarray() { delete[] data_; }
+
+    Dynarray(const Dynarray& inpt)
+      : Dynarray(inpt.size_)
     {
-        for (size_type i = 0; i != m_length; ++i)
-            m_storage[i] = other.m_storage[i];
+        for (size_type i = 0; i < size_; ++i) {
+            data_[i] = inpt.data_[i];
+        }
     }
 
-    Dynarray(Dynarray&& other) noexcept
-      : m_length{ other.m_length }
-      , m_storage{ other.m_storage }
+    Dynarray& operator=(const Dynarray& inpt)
     {
-        other.m_length = 0;
-        other.m_storage = nullptr;
-    }
-
-    Dynarray& operator=(const Dynarray& other)
-    {
-        if (this != &other) {
-            Dynarray copy(other);
-            swap(copy);
+        if (this != &inpt) {
+            Dynarray copy(inpt);
+            *this = std::move(copy);
         }
         return *this;
     }
 
-    Dynarray& operator=(Dynarray&& other) noexcept
+    Dynarray(Dynarray&& inpt) noexcept
+      : size_(inpt.size_)
+      , data_(inpt.data_)
     {
-        if (this != &other) {
-            delete[] m_storage;
-            m_length = other.m_length;
-            m_storage = other.m_storage;
-            other.m_length = 0;
-            other.m_storage = nullptr;
+        inpt.size_ = 0;
+        inpt.data_ = nullptr;
+    }
+
+    Dynarray& operator=(Dynarray&& inpt) noexcept
+    {
+        if (this != &inpt) {
+            delete[] data_;
+
+            size_ = inpt.size_;
+            data_ = inpt.data_;
+
+            inpt.size_ = 0;
+            inpt.data_ = nullptr;
         }
         return *this;
     }
 
-    ~Dynarray() { delete[] m_storage; }
+    size_type size() const { return size_; }
 
-    void swap(Dynarray& other) noexcept
-    {
-        std::swap(m_length, other.m_length);
-        std::swap(m_storage, other.m_storage);
-    }
+    bool empty() const { return size_ == 0; }
 
-    size_type size() const { return m_length; }
-
-    bool empty() const { return m_length == 0; }
-
-    reference operator[](size_type i) { return m_storage[i]; }
-    const_reference operator[](size_type i) const { return m_storage[i]; }
+    reference operator[](size_type i) { return data_[i]; }
+    const_reference operator[](size_type i) const { return data_[i]; }
 
     reference at(size_type i)
     {
-        if (i >= m_length)
+        if (i >= size_) {
             throw std::out_of_range{ "Dynarray index out of range!" };
-        return m_storage[i];
+        }
+        return data_[i];
     }
 
     const_reference at(size_type i) const
     {
-        if (i >= m_length)
+        if (i >= size_) {
             throw std::out_of_range{ "Dynarray index out of range!" };
-        return m_storage[i];
+        }
+        return data_[i];
     }
 
-    iterator begin() { return m_storage; }
-    iterator end() { return m_storage + m_length; }
-    const_iterator begin() const { return m_storage; }
-    const_iterator end() const { return m_storage + m_length; }
+    iterator begin() { return data_; }
+    iterator end() { return data_ + size_; }
+    const_iterator begin() const { return data_; }
+    const_iterator end() const { return data_ + size_; }
     const_iterator cbegin() const { return begin(); }
     const_iterator cend() const { return end(); }
 
@@ -138,67 +139,40 @@ class Dynarray
     const_reverse_iterator rend() const { return const_reverse_iterator(begin()); }
     const_reverse_iterator crbegin() const { return rbegin(); }
     const_reverse_iterator crend() const { return rend(); }
+
+    friend bool operator==(const Dynarray& lhs, const Dynarray& rhs)
+    {
+        return std::equal(lhs.begin(), lhs.end(), rhs.begin(), rhs.end());
+    }
+
+    friend bool operator!=(const Dynarray& lhs, const Dynarray& rhs) { return !(lhs == rhs); }
+
+    friend bool operator<(const Dynarray& lhs, const Dynarray& rhs)
+    {
+        return std::lexicographical_compare(lhs.begin(), lhs.end(), rhs.begin(), rhs.end());
+    }
+
+    friend bool operator>(const Dynarray& lhs, const Dynarray& rhs) { return rhs < lhs; }
+
+    friend bool operator<=(const Dynarray& lhs, const Dynarray& rhs) { return !(rhs < lhs); }
+
+    friend bool operator>=(const Dynarray& lhs, const Dynarray& rhs) { return !(lhs < rhs); }
+
+    friend std::ostream& operator<<(std::ostream& os, const Dynarray& a)
+    {
+        os << '[';
+        for (size_type i = 0; i < a.size_; ++i) {
+            if (i != 0) {
+                os << ", ";
+            }
+            os << a.data_[i];
+        }
+        return os << ']';
+    }
 };
 
 template<typename ForwardIter>
 Dynarray(ForwardIter, ForwardIter)
     -> Dynarray<typename std::iterator_traits<ForwardIter>::value_type>;
-
-// == and != rely only on T's operator==.
-template<typename T>
-bool
-operator==(const Dynarray<T>& lhs, const Dynarray<T>& rhs)
-{
-    return std::equal(lhs.begin(), lhs.end(), rhs.begin(), rhs.end());
-}
-
-template<typename T>
-bool
-operator!=(const Dynarray<T>& lhs, const Dynarray<T>& rhs)
-{
-    return !(lhs == rhs);
-}
-
-// Lexicographical comparison; relies only on T's operator<.
-template<typename T>
-bool
-operator<(const Dynarray<T>& lhs, const Dynarray<T>& rhs)
-{
-    return std::lexicographical_compare(lhs.begin(), lhs.end(), rhs.begin(), rhs.end());
-}
-
-template<typename T>
-bool
-operator>(const Dynarray<T>& lhs, const Dynarray<T>& rhs)
-{
-    return rhs < lhs;
-}
-
-template<typename T>
-bool
-operator<=(const Dynarray<T>& lhs, const Dynarray<T>& rhs)
-{
-    return !(rhs < lhs);
-}
-
-template<typename T>
-bool
-operator>=(const Dynarray<T>& lhs, const Dynarray<T>& rhs)
-{
-    return !(lhs < rhs);
-}
-
-template<typename T>
-std::ostream&
-operator<<(std::ostream& os, const Dynarray<T>& a)
-{
-    os << '[';
-    for (std::size_t i = 0; i != a.size(); ++i) {
-        if (i != 0)
-            os << ", ";
-        os << a[i];
-    }
-    return os << ']';
-}
 
 #endif
