@@ -1,6 +1,7 @@
 #ifndef DYNARRAY_HPP
 #define DYNARRAY_HPP
 
+#include <algorithm>
 #include <cstddef>
 #include <iterator>
 #include <ostream>
@@ -148,12 +149,7 @@ template<typename T>
 bool
 operator==(const Dynarray<T>& lhs, const Dynarray<T>& rhs)
 {
-    if (lhs.size() != rhs.size())
-        return false;
-    for (std::size_t i = 0; i != lhs.size(); ++i)
-        if (!(lhs[i] == rhs[i]))
-            return false;
-    return true;
+    return std::equal(lhs.begin(), lhs.end(), rhs.begin(), rhs.end());
 }
 
 template<typename T>
@@ -168,14 +164,8 @@ template<typename T>
 bool
 operator<(const Dynarray<T>& lhs, const Dynarray<T>& rhs)
 {
-    std::size_t n = lhs.size() < rhs.size() ? lhs.size() : rhs.size();
-    for (std::size_t i = 0; i != n; ++i) {
-        if (lhs[i] < rhs[i])
-            return true;
-        if (rhs[i] < lhs[i])
-            return false;
-    }
-    return lhs.size() < rhs.size();
+    return std::lexicographical_compare(
+      lhs.begin(), lhs.end(), rhs.begin(), rhs.end());
 }
 
 template<typename T>
